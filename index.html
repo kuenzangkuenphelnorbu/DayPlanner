@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pro — Personal Homepage & Task Planner</title>
+  <title>DayPlanner — Kuenzang Kuenphel Norbu</title>
   <!-- Load Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Load Inter Font -->
+  <!-- Load Inter & JetBrains Mono Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
@@ -19,10 +20,6 @@
             mono: ['JetBrains Mono', 'monospace'],
           },
           colors: {
-            bg: '#F8F9FA',
-            surface: '#FFFFFF',
-            surfaceHover: '#F1F3F5',
-            borderSubtle: '#E2E6EC',
             accent: '#2563EB',
             accentBlue: '#0284C7',
           }
@@ -31,10 +28,39 @@
     };
   </script>
   <style>
+    :root {
+      --bg: #F8F9FA;
+      --surface: #FFFFFF;
+      --surface-hover: #F1F3F5;
+      --border: #E2E6EC;
+      --text: #0F172A;
+      --muted: #64748B;
+      --scroll-track: #F1F3F5;
+      --scroll-thumb: #CBD5E1;
+    }
+    html.dark {
+      --bg: #0B1120;
+      --surface: #111827;
+      --surface-hover: #1E293B;
+      --border: #1F2937;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --scroll-track: #0F172A;
+      --scroll-thumb: #334155;
+    }
     body {
-      background-color: #F8F9FA;
-      color: #0F172A;
+      background-color: var(--bg);
+      color: var(--text);
       font-family: 'Inter', sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .surface-card {
+      background-color: var(--surface);
+      border-color: var(--border);
+    }
+    .surface-sub {
+      background-color: var(--bg);
+      border-color: var(--border);
     }
     /* Custom subtle scrollbars */
     ::-webkit-scrollbar {
@@ -42,14 +68,11 @@
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #F1F3F5;
+      background: var(--scroll-track);
     }
     ::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
+      background: var(--scroll-thumb);
       border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94A3B8;
     }
     /* Custom checkbox styling */
     .task-checkbox {
@@ -59,7 +82,7 @@
       min-width: 18px;
       border: 1.5px solid #94A3B8;
       border-radius: 5px;
-      background-color: #FFFFFF;
+      background-color: var(--surface);
       cursor: pointer;
       display: grid;
       place-content: center;
@@ -82,10 +105,10 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-blue-600/15 selection:text-blue-900">
+<body class="min-h-screen flex flex-col selection:bg-blue-600/15 selection:text-blue-500">
 
   <!-- Toast Notification Container -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl border border-borderSubtle bg-surface px-4 py-2.5 text-sm font-medium text-slate-900 shadow-lg transition-all duration-200">
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl border surface-card px-4 py-2.5 text-sm font-medium shadow-lg transition-all duration-200">
     <span id="toast-dot" class="h-2 w-2 rounded-full bg-accent"></span>
     <span id="toast-text">Saved</span>
   </div>
@@ -94,45 +117,52 @@
   <div class="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6 lg:px-8 flex flex-col gap-5">
 
     <!-- HEADER BAR -->
-    <header class="rounded-2xl border border-borderSubtle bg-surface p-4 sm:p-5 shadow-sm">
+    <header class="rounded-2xl border surface-card p-4 sm:p-5 shadow-sm">
       <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        
+
         <!-- Greeting & Live Clock -->
         <div class="flex flex-col gap-1">
           <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h1 id="greeting-text" class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">Good evening, pro.</h1>
-            <span id="sync-status-badge" class="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-medium text-accent">
+            <h1 id="greeting-text" class="text-xl sm:text-2xl font-bold tracking-tight">Good evening, Kuenzang.</h1>
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Kuenzang Kuenphel Norbu</span>
+            <span id="sync-status-badge" class="inline-flex items-center gap-1.5 rounded-full border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 px-2.5 py-0.5 text-[11px] font-medium text-accent dark:text-blue-300">
               <span id="sync-dot" class="h-1.5 w-1.5 rounded-full bg-accent"></span>
-              <span id="sync-status-text">Local Workspace</span>
+              <span id="sync-status-text">Guest / Local</span>
             </span>
           </div>
-          <p id="live-datetime" class="text-xs sm:text-sm font-mono text-slate-500">
+          <p id="live-datetime" class="text-xs sm:text-sm font-mono text-slate-500 dark:text-slate-400">
             Loading local time...
           </p>
         </div>
 
-        <!-- Controls: View Toggle, Focus Timer, Quick Add, Account -->
+        <!-- Controls: Theme, View Toggle, Focus Timer, Quick Add, Account -->
         <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
-          
+
+          <!-- Theme Toggle -->
+          <button id="btn-theme-toggle" type="button" class="inline-flex items-center gap-1.5 rounded-xl border surface-sub px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 hover:border-blue-400 transition-colors cursor-pointer" title="Toggle Light / Dark Theme">
+            <span id="theme-icon">☾</span>
+            <span id="theme-label" class="hidden sm:inline">Dark</span>
+          </button>
+
           <!-- Day / Week Segmented Toggle -->
-          <div class="inline-flex rounded-xl border border-borderSubtle bg-bg p-1">
-            <button id="btn-day-view" class="rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-all bg-surface text-slate-900 shadow-sm border border-borderSubtle/70">
+          <div class="inline-flex rounded-xl border surface-sub p-1">
+            <button id="btn-day-view" type="button" class="rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-all surface-card shadow-sm border">
               Day View
             </button>
-            <button id="btn-week-view" class="rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-all text-slate-500 hover:text-slate-900">
+            <button id="btn-week-view" type="button" class="rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-all text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
               Week View
             </button>
           </div>
 
           <!-- Compact Built-in Focus Timer -->
-          <div class="inline-flex items-center gap-1.5 rounded-xl border border-borderSubtle bg-bg px-2.5 py-1.5">
-            <button id="timer-mode-25" class="rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-accent bg-blue-50 border border-blue-200 transition-colors" title="Set 25m Focus">25m</button>
-            <button id="timer-mode-50" class="rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-slate-500 hover:text-slate-900 transition-colors" title="Set 50m Deep Work">50m</button>
-            <span id="timer-display" class="mx-1 font-mono text-sm font-semibold text-slate-900 min-w-[46px] text-center">25:00</span>
-            <button id="timer-toggle" class="rounded-lg bg-surface border border-borderSubtle px-2 py-1 text-xs font-medium text-accent hover:border-blue-300 transition-colors" title="Start / Pause Timer">
+          <div class="inline-flex items-center gap-1.5 rounded-xl border surface-sub px-2.5 py-1.5">
+            <button id="timer-mode-25" type="button" class="rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-accent bg-blue-50 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800 transition-colors" title="Set 25m Focus">25m</button>
+            <button id="timer-mode-50" type="button" class="rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400 transition-colors" title="Set 50m Deep Work">50m</button>
+            <span id="timer-display" class="mx-1 font-mono text-sm font-semibold min-w-[46px] text-center">25:00</span>
+            <button id="timer-toggle" type="button" class="rounded-lg surface-card border px-2 py-1 text-xs font-medium text-accent dark:text-blue-300 hover:border-blue-400 transition-colors" title="Start / Pause Timer">
               Start
             </button>
-            <button id="timer-reset" class="rounded-lg p-1 text-slate-500 hover:text-slate-900 transition-colors" title="Reset Timer" aria-label="Reset Timer">
+            <button id="timer-reset" type="button" class="rounded-lg p-1 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors" title="Reset Timer" aria-label="Reset Timer">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
@@ -140,7 +170,7 @@
           </div>
 
           <!-- Quick Add Task Button -->
-          <button id="btn-open-modal" class="inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-blue-700 transition-colors shadow-sm cursor-pointer">
+          <button id="btn-open-modal" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-blue-700 transition-colors shadow-sm cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
             </svg>
@@ -149,127 +179,134 @@
           </button>
 
           <!-- Account / Auth Controls -->
-          <div id="auth-controls" class="flex items-center gap-2">
-            <span id="auth-user-email" class="hidden max-w-[180px] truncate rounded-lg border border-borderSubtle bg-bg px-2.5 py-1.5 text-xs font-mono text-slate-600"></span>
-            <button id="btn-open-auth" class="rounded-xl border border-borderSubtle bg-surface px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-700 hover:border-blue-300 hover:text-slate-900 transition-colors cursor-pointer">
+          <div id="auth-controls" class="flex flex-wrap items-center gap-2">
+            <span id="auth-user-email" class="hidden max-w-[180px] truncate rounded-lg border surface-sub px-2.5 py-1.5 text-xs font-mono text-slate-600 dark:text-slate-300"></span>
+            <button id="btn-migrate-local" type="button" class="hidden rounded-xl border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors cursor-pointer" title="Upload local guest tasks to your cloud account">
+              Sync Local to Cloud
+            </button>
+            <button id="btn-open-auth" type="button" class="rounded-xl border surface-card px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 hover:border-blue-400 transition-colors cursor-pointer">
               Sign In
             </button>
-            <button id="btn-logout" class="hidden rounded-xl border border-borderSubtle bg-bg px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 hover:border-rose-300 hover:text-rose-700 transition-colors cursor-pointer">
+            <button id="btn-logout" type="button" class="hidden rounded-xl border surface-sub px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:border-rose-400 hover:text-rose-600 transition-colors cursor-pointer">
               Log Out
             </button>
           </div>
 
         </div>
       </div>
+
+      <!-- Progress Strip -->
+      <div class="mt-4 pt-3.5 border-t border-slate-200/80 dark:border-slate-800 flex flex-col gap-1.5">
+        <div class="flex items-center justify-between text-xs">
+          <span id="progress-label" class="font-medium text-slate-600 dark:text-slate-300">Daily Progress (Today)</span>
+          <span id="progress-stats" class="font-mono text-slate-500 dark:text-slate-400">0 / 0 completed (0%)</span>
+        </div>
+        <div class="h-2 w-full overflow-hidden rounded-full surface-sub border">
+          <div id="progress-bar-fill" class="h-full bg-accent transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
     </header>
 
     <!-- DAY VIEW -->
     <main id="day-view-container" class="flex-1 flex flex-col gap-5">
-      
+
       <!-- Day Selector Bar -->
-      <div class="flex items-center justify-between rounded-xl border border-borderSubtle bg-surface px-4 py-2.5 shadow-sm">
-        <button id="day-prev" class="inline-flex items-center gap-1 rounded-lg border border-borderSubtle bg-bg px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-blue-300 hover:text-slate-900 transition-colors">
+      <div class="flex items-center justify-between rounded-xl border surface-card px-4 py-2.5 shadow-sm">
+        <button id="day-prev" type="button" class="inline-flex items-center gap-1 rounded-lg border surface-sub px-3 py-1.5 text-xs font-medium hover:border-blue-400 transition-colors">
           &larr; Prev
         </button>
         <div class="flex items-center gap-2.5">
-          <h2 id="selected-day-title" class="text-sm sm:text-base font-semibold text-slate-900">Today</h2>
-          <button id="day-today" class="rounded-md bg-blue-50 border border-blue-200 px-2 py-0.5 text-[11px] font-medium text-accent hover:bg-blue-100 transition-colors">
+          <h2 id="selected-day-title" class="text-sm sm:text-base font-semibold">Today</h2>
+          <button id="day-today" type="button" class="rounded-md bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 px-2 py-0.5 text-[11px] font-medium text-accent dark:text-blue-300 hover:bg-blue-100 transition-colors">
             Jump to Today
           </button>
         </div>
-        <button id="day-next" class="inline-flex items-center gap-1 rounded-lg border border-borderSubtle bg-bg px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-blue-300 hover:text-slate-900 transition-colors">
+        <button id="day-next" type="button" class="inline-flex items-center gap-1 rounded-lg border surface-sub px-3 py-1.5 text-xs font-medium hover:border-blue-400 transition-colors">
           Next &rarr;
         </button>
       </div>
 
       <!-- 2-Column Responsive Layout -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        
+
         <!-- LEFT COLUMN (Top 3 Focus + Task Backlog) -->
         <div class="lg:col-span-5 flex flex-col gap-5">
-          
+
           <!-- TODAY'S FOCUS (Top 3) -->
-          <section class="rounded-2xl border border-borderSubtle bg-surface p-4 sm:p-5 shadow-sm">
+          <section class="rounded-2xl border surface-card p-4 sm:p-5 shadow-sm">
             <div class="flex items-center justify-between mb-3">
               <div class="flex items-center gap-2">
                 <span class="h-2.5 w-2.5 rounded-full bg-accent"></span>
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Today's Focus (Top 3)</h3>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Today's Focus (Top 3)</h3>
               </div>
-              <span id="top3-count" class="text-[11px] font-mono text-slate-500">0 / 3 pinned</span>
+              <span id="top3-count" class="text-[11px] font-mono text-slate-500 dark:text-slate-400">0 / 3 pinned</span>
             </div>
-            <div id="top3-list" class="flex flex-col gap-2.5">
-              <!-- Populated by JS -->
-            </div>
+            <div id="top3-list" class="flex flex-col gap-2.5"></div>
           </section>
 
           <!-- TASK BACKLOG -->
-          <section class="rounded-2xl border border-borderSubtle bg-surface p-4 sm:p-5 shadow-sm">
+          <section class="rounded-2xl border surface-card p-4 sm:p-5 shadow-sm">
             <div class="flex items-center justify-between mb-3">
               <div class="flex items-center gap-2">
                 <span class="h-2.5 w-2.5 rounded-full bg-accentBlue"></span>
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Task Backlog</h3>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Task Backlog</h3>
               </div>
-              <button onclick="openModalWithDefaults({ block: 'Backlog' })" class="text-xs font-medium text-accent hover:underline">
+              <button type="button" onclick="openModalWithDefaults({ block: 'Backlog' })" class="text-xs font-medium text-accent dark:text-blue-400 hover:underline">
                 + Add
               </button>
             </div>
-            <div id="backlog-list" class="flex flex-col gap-2.5">
-              <!-- Populated by JS -->
-            </div>
+            <div id="backlog-list" class="flex flex-col gap-2.5"></div>
           </section>
 
         </div>
 
         <!-- RIGHT COLUMN (Time-Blocked Schedule + Wind-Down Scratchpad) -->
         <div class="lg:col-span-7 flex flex-col gap-5">
-          
+
           <!-- TIME-BLOCKED SCHEDULE -->
-          <section class="rounded-2xl border border-borderSubtle bg-surface p-4 sm:p-5 shadow-sm">
+          <section class="rounded-2xl border surface-card p-4 sm:p-5 shadow-sm">
             <div class="flex items-center justify-between mb-4">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Time-Blocked Schedule</h3>
-              <span class="text-[11px] text-slate-500">Assign tasks to stay in flow</span>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Time-Blocked Schedule</h3>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">Assign tasks to stay in flow</span>
             </div>
 
             <div class="flex flex-col gap-4">
-              <!-- Morning Block -->
-              <div class="rounded-xl border border-borderSubtle bg-bg p-3.5">
+              <div class="rounded-xl border surface-sub p-3.5">
                 <div class="flex items-center justify-between mb-2.5">
                   <div class="flex items-center gap-2">
-                    <span class="text-amber-600 text-sm">☀</span>
-                    <h4 class="text-sm font-semibold text-slate-900">Morning</h4>
-                    <span class="text-xs text-slate-500">Deep Work / Study</span>
+                    <span class="text-amber-500 text-sm">☀</span>
+                    <h4 class="text-sm font-semibold">Morning</h4>
+                    <span class="text-xs text-slate-500 dark:text-slate-400">Deep Work / Study</span>
                   </div>
-                  <button onclick="openModalWithDefaults({ block: 'Morning' })" class="text-[11px] font-medium text-slate-500 hover:text-accent transition-colors">
+                  <button type="button" onclick="openModalWithDefaults({ block: 'Morning' })" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-accent transition-colors">
                     + Add block task
                   </button>
                 </div>
                 <div id="block-morning" class="flex flex-col gap-2"></div>
               </div>
 
-              <!-- Afternoon Block -->
-              <div class="rounded-xl border border-borderSubtle bg-bg p-3.5">
+              <div class="rounded-xl border surface-sub p-3.5">
                 <div class="flex items-center justify-between mb-2.5">
                   <div class="flex items-center gap-2">
-                    <span class="text-sky-600 text-sm">◈</span>
-                    <h4 class="text-sm font-semibold text-slate-900">Afternoon</h4>
-                    <span class="text-xs text-slate-500">Projects / Coding</span>
+                    <span class="text-sky-500 text-sm">◈</span>
+                    <h4 class="text-sm font-semibold">Afternoon</h4>
+                    <span class="text-xs text-slate-500 dark:text-slate-400">Projects / Coding</span>
                   </div>
-                  <button onclick="openModalWithDefaults({ block: 'Afternoon' })" class="text-[11px] font-medium text-slate-500 hover:text-accent transition-colors">
+                  <button type="button" onclick="openModalWithDefaults({ block: 'Afternoon' })" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-accent transition-colors">
                     + Add block task
                   </button>
                 </div>
                 <div id="block-afternoon" class="flex flex-col gap-2"></div>
               </div>
 
-              <!-- Evening Block -->
-              <div class="rounded-xl border border-borderSubtle bg-bg p-3.5">
+              <div class="rounded-xl border surface-sub p-3.5">
                 <div class="flex items-center justify-between mb-2.5">
                   <div class="flex items-center gap-2">
-                    <span class="text-indigo-600 text-sm">☾</span>
-                    <h4 class="text-sm font-semibold text-slate-900">Evening</h4>
-                    <span class="text-xs text-slate-500">Wind-down / Review</span>
+                    <span class="text-indigo-500 text-sm">☾</span>
+                    <h4 class="text-sm font-semibold">Evening</h4>
+                    <span class="text-xs text-slate-500 dark:text-slate-400">Wind-down / Review</span>
                   </div>
-                  <button onclick="openModalWithDefaults({ block: 'Evening' })" class="text-[11px] font-medium text-slate-500 hover:text-accent transition-colors">
+                  <button type="button" onclick="openModalWithDefaults({ block: 'Evening' })" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-accent transition-colors">
                     + Add block task
                   </button>
                 </div>
@@ -279,19 +316,19 @@
           </section>
 
           <!-- NIGHTLY WIND-DOWN & SCRATCHPAD -->
-          <section class="rounded-2xl border border-borderSubtle bg-surface p-4 sm:p-5 shadow-sm">
+          <section class="rounded-2xl border surface-card p-4 sm:p-5 shadow-sm">
             <div class="flex items-center justify-between mb-3">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Nightly Wind-Down & Scratchpad</h3>
-              <span id="note-save-status" class="text-[11px] font-mono text-slate-500">Auto-saved</span>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Nightly Wind-Down & Scratchpad</h3>
+              <span id="note-save-status" class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Auto-saved</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div class="flex flex-col gap-1.5">
-                <label for="note-gratitude" class="text-xs font-medium text-slate-500">Gratitude / Quick Reflection</label>
-                <textarea id="note-gratitude" rows="4" placeholder="What went well today? Any wins or thoughts..." class="w-full resize-none rounded-xl border border-borderSubtle bg-bg p-3 text-sm text-slate-900 placeholder-slate-400 focus:border-accent focus:bg-white focus:outline-none transition-colors"></textarea>
+                <label for="note-gratitude" class="text-xs font-medium text-slate-500 dark:text-slate-400">Gratitude / Quick Reflection</label>
+                <textarea id="note-gratitude" rows="4" placeholder="What went well today? Any wins or thoughts..." class="w-full resize-none rounded-xl border surface-sub p-3 text-sm placeholder-slate-400 focus:border-accent focus:outline-none transition-colors"></textarea>
               </div>
               <div class="flex flex-col gap-1.5">
-                <label for="note-tomorrow" class="text-xs font-medium text-slate-500">Tomorrow's #1 Priority</label>
-                <textarea id="note-tomorrow" rows="4" placeholder="If I only finish one thing tomorrow, it will be..." class="w-full resize-none rounded-xl border border-borderSubtle bg-bg p-3 text-sm text-slate-900 placeholder-slate-400 focus:border-accent focus:bg-white focus:outline-none transition-colors"></textarea>
+                <label for="note-tomorrow" class="text-xs font-medium text-slate-500 dark:text-slate-400">Tomorrow's #1 Priority</label>
+                <textarea id="note-tomorrow" rows="4" placeholder="If I only finish one thing tomorrow, it will be..." class="w-full resize-none rounded-xl border surface-sub p-3 text-sm placeholder-slate-400 focus:border-accent focus:outline-none transition-colors"></textarea>
               </div>
             </div>
           </section>
@@ -302,41 +339,36 @@
 
     <!-- WEEK VIEW -->
     <main id="week-view-container" class="hidden flex-1 flex-col gap-4">
-      
-      <!-- Week Navigation Bar -->
-      <div class="flex items-center justify-between rounded-xl border border-borderSubtle bg-surface px-4 py-2.5 shadow-sm">
-        <button id="week-prev" class="inline-flex items-center gap-1 rounded-lg border border-borderSubtle bg-bg px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-blue-300 hover:text-slate-900 transition-colors">
+      <div class="flex items-center justify-between rounded-xl border surface-card px-4 py-2.5 shadow-sm">
+        <button id="week-prev" type="button" class="inline-flex items-center gap-1 rounded-lg border surface-sub px-3 py-1.5 text-xs font-medium hover:border-blue-400 transition-colors">
           &larr; Prev Week
         </button>
         <div class="flex items-center gap-2.5">
-          <h2 id="week-range-title" class="text-sm sm:text-base font-semibold text-slate-900">Week</h2>
-          <button id="week-current" class="rounded-md bg-blue-50 border border-blue-200 px-2 py-0.5 text-[11px] font-medium text-accent hover:bg-blue-100 transition-colors">
+          <h2 id="week-range-title" class="text-sm sm:text-base font-semibold">Week</h2>
+          <button id="week-current" type="button" class="rounded-md bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 px-2 py-0.5 text-[11px] font-medium text-accent dark:text-blue-300 hover:bg-blue-100 transition-colors">
             This Week
           </button>
         </div>
-        <button id="week-next" class="inline-flex items-center gap-1 rounded-lg border border-borderSubtle bg-bg px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-blue-300 hover:text-slate-900 transition-colors">
+        <button id="week-next" type="button" class="inline-flex items-center gap-1 rounded-lg border surface-sub px-3 py-1.5 text-xs font-medium hover:border-blue-400 transition-colors">
           Next Week &rarr;
         </button>
       </div>
 
-      <!-- 7-Column Mon–Sun Grid -->
-      <div id="week-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
-        <!-- Populated by JS -->
-      </div>
+      <div id="week-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3"></div>
     </main>
 
-    <!-- FOOTER (Data Export / Import & Shortcuts) -->
-    <footer class="mt-auto pt-4 pb-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-borderSubtle text-xs text-slate-500">
+    <!-- FOOTER -->
+    <footer class="mt-auto pt-4 pb-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-200/80 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
       <div class="flex items-center gap-3">
-        <span>Press <kbd class="rounded border border-borderSubtle bg-surface px-1.5 py-0.5 font-mono text-[10px] text-slate-700">N</kbd> or <kbd class="rounded border border-borderSubtle bg-surface px-1.5 py-0.5 font-mono text-[10px] text-slate-700">/</kbd> to quick-add</span>
+        <span>Press <kbd class="rounded border surface-card px-1.5 py-0.5 font-mono text-[10px]">N</kbd> or <kbd class="rounded border surface-card px-1.5 py-0.5 font-mono text-[10px]">/</kbd> to quick-add</span>
         <span class="hidden sm:inline">&bull;</span>
-        <span class="hidden sm:inline">Stored locally in your browser</span>
+        <span class="hidden sm:inline">Firestore path: <code class="font-mono">users/{uid}/planner/state</code></span>
       </div>
       <div class="flex items-center gap-2">
-        <button id="btn-export-json" class="rounded-lg border border-borderSubtle bg-surface px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-blue-300 hover:text-slate-900 transition-colors">
+        <button id="btn-export-json" type="button" class="rounded-lg border surface-card px-3 py-1.5 text-xs font-medium hover:border-blue-400 transition-colors">
           Export JSON
         </button>
-        <label class="cursor-pointer rounded-lg border border-borderSubtle bg-surface px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-blue-300 hover:text-slate-900 transition-colors">
+        <label class="cursor-pointer rounded-lg border surface-card px-3 py-1.5 text-xs font-medium hover:border-blue-400 transition-colors">
           Import JSON
           <input id="input-import-json" type="file" accept="application/json,.json" class="hidden" />
         </label>
@@ -346,11 +378,11 @@
   </div>
 
   <!-- QUICK-ADD TASK MODAL -->
-  <div id="task-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm">
-    <div class="w-full max-w-md rounded-2xl border border-borderSubtle bg-surface p-5 shadow-2xl">
+  <div id="task-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border surface-card p-5 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-base font-bold text-slate-900">Quick Add Task</h3>
-        <button id="btn-close-modal" class="rounded-lg p-1 text-slate-500 hover:bg-surfaceHover hover:text-slate-900 transition-colors">
+        <h3 class="text-base font-bold">Quick Add Task</h3>
+        <button id="btn-close-modal" type="button" class="rounded-lg p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -359,18 +391,18 @@
 
       <form id="task-form" class="flex flex-col gap-3.5">
         <div>
-          <label for="task-title-input" class="block text-xs font-medium text-slate-600 mb-1">Task Title</label>
-          <input id="task-title-input" type="text" required placeholder="e.g., STAT 110 Lecture 2" class="w-full rounded-xl border border-borderSubtle bg-bg px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-accent focus:bg-white focus:outline-none" />
+          <label for="task-title-input" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Task Title</label>
+          <input id="task-title-input" type="text" required placeholder="e.g., STAT 110 Lecture 2" class="w-full rounded-xl border surface-sub px-3.5 py-2.5 text-sm placeholder-slate-400 focus:border-accent focus:outline-none" />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="task-date-input" class="block text-xs font-medium text-slate-600 mb-1">Target Date</label>
-            <input id="task-date-input" type="date" required class="w-full rounded-xl border border-borderSubtle bg-bg px-3 py-2 text-sm text-slate-900 focus:border-accent focus:bg-white focus:outline-none" />
+            <label for="task-date-input" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Target Date</label>
+            <input id="task-date-input" type="date" required class="w-full rounded-xl border surface-sub px-3 py-2 text-sm focus:border-accent focus:outline-none" />
           </div>
           <div>
-            <label for="task-block-input" class="block text-xs font-medium text-slate-600 mb-1">Time Block</label>
-            <select id="task-block-input" class="w-full rounded-xl border border-borderSubtle bg-bg px-3 py-2 text-sm text-slate-900 focus:border-accent focus:bg-white focus:outline-none">
+            <label for="task-block-input" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Time Block</label>
+            <select id="task-block-input" class="w-full rounded-xl border surface-sub px-3 py-2 text-sm focus:border-accent focus:outline-none">
               <option value="Morning">Morning</option>
               <option value="Afternoon">Afternoon</option>
               <option value="Evening">Evening</option>
@@ -381,16 +413,16 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="task-priority-input" class="block text-xs font-medium text-slate-600 mb-1">Priority</label>
-            <select id="task-priority-input" class="w-full rounded-xl border border-borderSubtle bg-bg px-3 py-2 text-sm text-slate-900 focus:border-accent focus:bg-white focus:outline-none">
+            <label for="task-priority-input" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Priority</label>
+            <select id="task-priority-input" class="w-full rounded-xl border surface-sub px-3 py-2 text-sm focus:border-accent focus:outline-none">
               <option value="High">High</option>
               <option value="Med" selected>Med</option>
               <option value="Low">Low</option>
             </select>
           </div>
           <div>
-            <label for="task-category-input" class="block text-xs font-medium text-slate-600 mb-1">Category</label>
-            <select id="task-category-input" class="w-full rounded-xl border border-borderSubtle bg-bg px-3 py-2 text-sm text-slate-900 focus:border-accent focus:bg-white focus:outline-none">
+            <label for="task-category-input" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Category</label>
+            <select id="task-category-input" class="w-full rounded-xl border surface-sub px-3 py-2 text-sm focus:border-accent focus:outline-none">
               <option value="Study">Study</option>
               <option value="Code">Code</option>
               <option value="Fitness">Fitness</option>
@@ -401,11 +433,11 @@
 
         <label class="flex items-center gap-2.5 pt-1 cursor-pointer select-none">
           <input id="task-pin-input" type="checkbox" class="task-checkbox" />
-          <span class="text-xs font-medium text-slate-700">Pin to Today's Focus (Top 3)</span>
+          <span class="text-xs font-medium">Pin to Today's Focus (Top 3)</span>
         </label>
 
         <div class="flex items-center justify-end gap-2 pt-2">
-          <button type="button" id="btn-cancel-modal" class="rounded-xl border border-borderSubtle bg-bg px-4 py-2 text-xs font-medium text-slate-700 hover:text-slate-900 transition-colors">
+          <button type="button" id="btn-cancel-modal" class="rounded-xl border surface-sub px-4 py-2 text-xs font-medium transition-colors">
             Cancel
           </button>
           <button type="submit" class="rounded-xl bg-accent px-5 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition-colors">
@@ -417,59 +449,54 @@
   </div>
 
   <!-- AUTHENTICATION / ACCOUNT MODAL -->
-  <div id="auth-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm">
-    <div class="w-full max-w-md rounded-2xl border border-borderSubtle bg-surface p-5 shadow-2xl">
+  <div id="auth-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border surface-card p-5 shadow-2xl">
       <div class="flex items-center justify-between mb-3">
         <div>
-          <h3 id="auth-modal-title" class="text-base font-bold text-slate-900">Sign in to pro Planner</h3>
-          <p id="auth-modal-subtitle" class="text-xs text-slate-500 mt-0.5">Sync tasks, focus slots, timer state, and scratchpads across devices.</p>
+          <h3 class="text-base font-bold">DayPlanner Cloud Account</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Sync tasks, pins, timer, and notes across devices.</p>
         </div>
-        <button id="btn-close-auth" class="rounded-lg p-1 text-slate-500 hover:bg-surfaceHover hover:text-slate-900 transition-colors">
+        <button id="btn-close-auth" type="button" class="rounded-lg p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <!-- Mode Switcher -->
-      <div class="grid grid-cols-2 rounded-xl border border-borderSubtle bg-bg p-1 mb-4">
-        <button id="auth-tab-login" type="button" class="rounded-lg py-1.5 text-xs font-semibold bg-surface text-slate-900 shadow-sm border border-borderSubtle/70">
+      <div class="grid grid-cols-2 rounded-xl border surface-sub p-1 mb-4">
+        <button id="auth-tab-login" type="button" class="rounded-lg py-1.5 text-xs font-semibold surface-card shadow-sm border">
           Log In
         </button>
-        <button id="auth-tab-signup" type="button" class="rounded-lg py-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900">
+        <button id="auth-tab-signup" type="button" class="rounded-lg py-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
           Create Account
         </button>
       </div>
 
-      <div id="auth-config-banner" class="hidden mb-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-        Firebase config is not set yet. You can still use <strong>Guest / Local Storage</strong> mode now, or paste your Firebase config into <code class="font-mono">FIREBASE_CONFIG</code> in <code class="font-mono">index.html</code> to enable cloud login.
-      </div>
-
       <form id="auth-form" class="flex flex-col gap-3">
         <div>
-          <label for="auth-email" class="block text-xs font-medium text-slate-600 mb-1">Email</label>
-          <input id="auth-email" type="email" required autocomplete="email" placeholder="kuenzang@example.com" class="w-full rounded-xl border border-borderSubtle bg-bg px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-accent focus:bg-white focus:outline-none" />
+          <label for="auth-email" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Email</label>
+          <input id="auth-email" type="email" required autocomplete="email" placeholder="kuenzang@example.com" class="w-full rounded-xl border surface-sub px-3.5 py-2.5 text-sm placeholder-slate-400 focus:border-accent focus:outline-none" />
         </div>
         <div>
-          <label for="auth-password" class="block text-xs font-medium text-slate-600 mb-1">Password</label>
-          <input id="auth-password" type="password" required autocomplete="current-password" minlength="6" placeholder="At least 6 characters" class="w-full rounded-xl border border-borderSubtle bg-bg px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-accent focus:bg-white focus:outline-none" />
+          <label for="auth-password" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Password</label>
+          <input id="auth-password" type="password" required autocomplete="current-password" minlength="6" placeholder="At least 6 characters" class="w-full rounded-xl border surface-sub px-3.5 py-2.5 text-sm placeholder-slate-400 focus:border-accent focus:outline-none" />
         </div>
-        <p id="auth-error" class="hidden rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700"></p>
+        <p id="auth-error" class="hidden rounded-lg border border-rose-300 bg-rose-50 dark:bg-rose-950/60 px-3 py-2 text-xs text-rose-700 dark:text-rose-300"></p>
         <button id="auth-submit-btn" type="submit" class="mt-1 w-full rounded-xl bg-accent px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-blue-700 transition-colors cursor-pointer">
           Log In & Sync
         </button>
       </form>
 
-      <div class="mt-4 pt-3 border-t border-borderSubtle flex items-center justify-between text-xs text-slate-500">
+      <div class="mt-4 pt-3 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
         <span>Prefer offline mode?</span>
-        <button id="btn-continue-guest" type="button" class="font-semibold text-accent hover:underline cursor-pointer">
+        <button id="btn-continue-guest" type="button" class="font-semibold text-accent dark:text-blue-400 hover:underline cursor-pointer">
           Continue as Guest
         </button>
       </div>
     </div>
   </div>
 
-  <!-- APPLICATION SCRIPT (Firebase Auth + Firestore with Local Fallback) -->
+  <!-- APPLICATION SCRIPT (Firebase Auth + Firestore real-time sync + Local fallback) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
@@ -487,43 +514,54 @@
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    const STORAGE_KEY = 'pro_homepage_planner_v1';
-    const APP_ID = typeof __app_id !== 'undefined' ? __app_id : 'kuenzang-pro-planner';
+    const STORAGE_KEY = 'dayplanner_kuenzang_v1';
+    const THEME_KEY = 'dayplanner_theme_v1';
 
-    // Replace with your Firebase project config (or leave as-is to use Guest / LocalStorage mode)
-    const FIREBASE_CONFIG = (typeof __firebase_config !== 'undefined' && __firebase_config)
-      ? (typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config)
-      : {
-          apiKey: '',
-          authDomain: '',
-          projectId: '',
-          storageBucket: '',
-          messagingSenderId: '',
-          appId: ''
-        };
+    // Pre-configured Firebase project: dayplanner-ed030
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDfUM0a0fXyZFWsCw4SKmeoGvg7Q2I70_o",
+      authDomain: "dayplanner-ed030.firebaseapp.com",
+      projectId: "dayplanner-ed030",
+      storageBucket: "dayplanner-ed030.firebasestorage.app",
+      messagingSenderId: "134816921616",
+      appId: "1:134816921616:web:ca83f1f2b45839e801f295",
+      measurementId: "G-68JE5WGBE9"
+    };
 
-    const isFirebaseConfigured = Boolean(
-      FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId
-    );
+    const app = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
 
-    let auth = null;
-    let db = null;
     let currentUser = null;
     let firestoreUnsub = null;
     let cloudSyncTimer = null;
     let suppressNextSnapshot = false;
+    let hasPendingLocalMigration = false;
 
-    if (isFirebaseConfigured) {
-      try {
-        const firebaseApp = initializeApp(FIREBASE_CONFIG);
-        auth = getAuth(firebaseApp);
-        db = getFirestore(firebaseApp);
-      } catch (err) {
-        console.error('Firebase init failed:', err);
-      }
+    // Theme management
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('theme-icon').textContent = isDark ? '☀' : '☾';
+      document.getElementById('theme-label').textContent = isDark ? 'Light' : 'Dark';
+      try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
     }
 
-    // Helper: Format YYYY-MM-DD in local time
+    const savedTheme = (() => {
+      try {
+        return localStorage.getItem(THEME_KEY) || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      } catch (_) {
+        return 'light';
+      }
+    })();
+    applyTheme(savedTheme);
+
+    document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+      const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+      applyTheme(next);
+    });
+
+    // Date helpers
     function toDateStr(date) {
       const y = date.getFullYear();
       const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -559,72 +597,15 @@
       const tomorrow = addDays(today, 1);
       return {
         tasks: [
-          {
-            id: genId(),
-            title: 'STAT 110 Lecture 1',
-            date: today,
-            block: 'Morning',
-            priority: 'High',
-            category: 'Study',
-            pinned: true,
-            completed: false
-          },
-          {
-            id: genId(),
-            title: '10m Mental Math',
-            date: today,
-            block: 'Morning',
-            priority: 'Med',
-            category: 'Study',
-            pinned: true,
-            completed: false
-          },
-          {
-            id: genId(),
-            title: 'Push backtester to GitHub',
-            date: today,
-            block: 'Afternoon',
-            priority: 'High',
-            category: 'Code',
-            pinned: false,
-            completed: false
-          },
-          {
-            id: genId(),
-            title: 'Nightly Stretch',
-            date: today,
-            block: 'Evening',
-            priority: 'Low',
-            category: 'Fitness',
-            pinned: true,
-            completed: false
-          },
-          {
-            id: genId(),
-            title: 'Solve 2 probability puzzles',
-            date: today,
-            block: 'Backlog',
-            priority: 'Med',
-            category: 'Study',
-            pinned: false,
-            completed: false
-          },
-          {
-            id: genId(),
-            title: 'Draft Monte Carlo option pricer',
-            date: tomorrow,
-            block: 'Afternoon',
-            priority: 'Med',
-            category: 'Code',
-            pinned: false,
-            completed: false
-          }
+          { id: genId(), title: 'STAT 110 Lecture 1', date: today, block: 'Morning', priority: 'High', category: 'Study', pinned: true, completed: false },
+          { id: genId(), title: '10m Mental Math', date: today, block: 'Morning', priority: 'Med', category: 'Study', pinned: true, completed: false },
+          { id: genId(), title: 'Push backtester to GitHub', date: today, block: 'Afternoon', priority: 'High', category: 'Code', pinned: false, completed: false },
+          { id: genId(), title: 'Nightly Stretch', date: today, block: 'Evening', priority: 'Low', category: 'Fitness', pinned: true, completed: false },
+          { id: genId(), title: 'Solve 2 probability puzzles', date: today, block: 'Backlog', priority: 'Med', category: 'Study', pinned: false, completed: false },
+          { id: genId(), title: 'Draft Monte Carlo option pricer', date: tomorrow, block: 'Afternoon', priority: 'Med', category: 'Code', pinned: false, completed: false }
         ],
         notes: {},
-        timer: {
-          modeMinutes: 25,
-          secondsLeft: 25 * 60
-        }
+        timer: { modeMinutes: 25, secondsLeft: 25 * 60 }
       };
     }
 
@@ -658,7 +639,7 @@
     }
 
     function getUserPlannerDocRef(uid) {
-      return doc(db, 'artifacts', APP_ID, 'users', uid, 'planner', 'state');
+      return doc(db, 'users', uid, 'planner', 'state');
     }
 
     function setSyncIndicator(statusText, tone = 'local') {
@@ -667,13 +648,13 @@
       const label = document.getElementById('sync-status-text');
       label.textContent = statusText;
       if (tone === 'synced') {
-        badge.className = 'inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700';
+        badge.className = 'inline-flex items-center gap-1.5 rounded-full border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300';
         dot.className = 'h-1.5 w-1.5 rounded-full bg-emerald-600';
       } else if (tone === 'syncing') {
-        badge.className = 'inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-700';
+        badge.className = 'inline-flex items-center gap-1.5 rounded-full border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 px-2.5 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-300';
         dot.className = 'h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse';
       } else {
-        badge.className = 'inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-medium text-accent';
+        badge.className = 'inline-flex items-center gap-1.5 rounded-full border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 px-2.5 py-0.5 text-[11px] font-medium text-accent dark:text-blue-300';
         dot.className = 'h-1.5 w-1.5 rounded-full bg-accent';
       }
     }
@@ -683,17 +664,14 @@
     let selectedDate = toDateStr(new Date());
     let weekStartDate = getMonday(selectedDate);
 
-    // Focus Timer State (synced with state.timer)
+    // Focus Timer State
     let timerModeMinutes = state.timer?.modeMinutes || 25;
     let timerSecondsLeft = state.timer?.secondsLeft ?? timerModeMinutes * 60;
     let timerInterval = null;
     let timerRunning = false;
 
     function syncTimerIntoState() {
-      state.timer = {
-        modeMinutes: timerModeMinutes,
-        secondsLeft: timerSecondsLeft
-      };
+      state.timer = { modeMinutes: timerModeMinutes, secondsLeft: timerSecondsLeft };
     }
 
     function saveState({ syncCloud = true } = {}) {
@@ -701,16 +679,15 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (err) {
-        console.error('Failed to save local state:', err);
-        showToast('Storage error', true);
+        console.error('Local save failed:', err);
       }
-      if (syncCloud && currentUser && db) {
+      if (syncCloud && currentUser) {
         scheduleCloudSave();
       }
     }
 
     function scheduleCloudSave() {
-      if (!currentUser || !db) return;
+      if (!currentUser) return;
       setSyncIndicator('Syncing...', 'syncing');
       clearTimeout(cloudSyncTimer);
       cloudSyncTimer = setTimeout(async () => {
@@ -729,29 +706,82 @@
           setSyncIndicator('Sync Error', 'local');
           showToast('Cloud sync failed', true);
         }
-      }, 450);
+      }, 400);
     }
+
+    function mergeStates(cloudState, localState) {
+      const taskMap = new Map();
+      (cloudState.tasks || []).forEach(t => taskMap.set(t.id, t));
+      (localState.tasks || []).forEach(t => {
+        if (!taskMap.has(t.id)) taskMap.set(t.id, t);
+      });
+      const mergedNotes = { ...(cloudState.notes || {}) };
+      Object.entries(localState.notes || {}).forEach(([dateKey, noteObj]) => {
+        if (!mergedNotes[dateKey] || (!mergedNotes[dateKey].gratitude && !mergedNotes[dateKey].tomorrow)) {
+          mergedNotes[dateKey] = noteObj;
+        }
+      });
+      return normalizeState({
+        tasks: Array.from(taskMap.values()),
+        notes: mergedNotes,
+        timer: cloudState.timer || localState.timer
+      });
+    }
+
+    const btnMigrateLocal = document.getElementById('btn-migrate-local');
+    btnMigrateLocal.addEventListener('click', async () => {
+      if (!currentUser) return;
+      const localSnapshot = loadLocalState();
+      try {
+        const docRef = getUserPlannerDocRef(currentUser.uid);
+        const snap = await getDoc(docRef);
+        const cloudData = snap.exists() ? normalizeState(snap.data()) : normalizeState({ tasks: [], notes: {} });
+        state = mergeStates(cloudData, localSnapshot);
+        suppressNextSnapshot = true;
+        await setDoc(docRef, {
+          tasks: state.tasks,
+          notes: state.notes,
+          timer: state.timer,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        hasPendingLocalMigration = false;
+        btnMigrateLocal.classList.add('hidden');
+        setSyncIndicator('Cloud Synced', 'synced');
+        render();
+        showToast('Local data migrated to cloud');
+      } catch (err) {
+        console.error('Migration failed:', err);
+        showToast('Migration failed', true);
+      }
+    });
 
     function attachUserCloudListener(user) {
       if (firestoreUnsub) {
         firestoreUnsub();
         firestoreUnsub = null;
       }
-      if (!db || !user) return;
-
       const docRef = getUserPlannerDocRef(user.uid);
+      const localSnapshot = loadLocalState();
       setSyncIndicator('Syncing...', 'syncing');
 
-      // Seed cloud doc on first login if empty
       getDoc(docRef).then(async (snap) => {
         if (!snap.exists()) {
-          const initial = normalizeState(state);
+          const initial = normalizeState(localSnapshot);
           await setDoc(docRef, {
             tasks: initial.tasks,
             notes: initial.notes,
             timer: initial.timer,
             updatedAt: new Date().toISOString()
           });
+          hasPendingLocalMigration = false;
+          btnMigrateLocal.classList.add('hidden');
+        } else {
+          const cloudData = normalizeState(snap.data());
+          const hasLocalOnlyTasks = (localSnapshot.tasks || []).some(
+            lt => !(cloudData.tasks || []).some(ct => ct.id === lt.id)
+          );
+          hasPendingLocalMigration = hasLocalOnlyTasks;
+          btnMigrateLocal.classList.toggle('hidden', !hasPendingLocalMigration);
         }
       }).catch((err) => console.error('Initial cloud check failed:', err));
 
@@ -764,12 +794,9 @@
             return;
           }
           if (snap.exists()) {
-            const data = snap.data();
-            state = normalizeState(data);
+            state = normalizeState(snap.data());
             timerModeMinutes = state.timer.modeMinutes;
-            if (!timerRunning) {
-              timerSecondsLeft = state.timer.secondsLeft;
-            }
+            if (!timerRunning) timerSecondsLeft = state.timer.secondsLeft;
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             applyTimerModeButtons();
             renderTimer();
@@ -806,21 +833,12 @@
       const now = new Date();
       const hour = now.getHours();
       const greetingEl = document.getElementById('greeting-text');
-      if (hour < 12) greetingEl.textContent = 'Good morning, pro.';
-      else if (hour < 17) greetingEl.textContent = 'Good afternoon, pro.';
-      else greetingEl.textContent = 'Good evening, pro.';
+      if (hour < 12) greetingEl.textContent = 'Good morning, Kuenzang.';
+      else if (hour < 17) greetingEl.textContent = 'Good afternoon, Kuenzang.';
+      else greetingEl.textContent = 'Good evening, Kuenzang.';
 
-      const dateStr = now.toLocaleDateString(undefined, {
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric'
-      });
-      const timeStr = now.toLocaleTimeString(undefined, {
-        hour: 'numeric',
-        minute: '2-digit',
-        second: '2-digit'
-      });
+      const dateStr = now.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      const timeStr = now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', second: '2-digit' });
       document.getElementById('live-datetime').textContent = `${dateStr}  |  ${timeStr}`;
     }
     updateClock();
@@ -834,11 +852,11 @@
 
     function applyTimerModeButtons() {
       if (timerModeMinutes === 25) {
-        btnMode25.className = 'rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-accent bg-blue-50 border border-blue-200 transition-colors';
-        btnMode50.className = 'rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-slate-500 hover:text-slate-900 transition-colors';
+        btnMode25.className = 'rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-accent bg-blue-50 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800 transition-colors';
+        btnMode50.className = 'rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400 transition-colors';
       } else {
-        btnMode50.className = 'rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-accent bg-blue-50 border border-blue-200 transition-colors';
-        btnMode25.className = 'rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-slate-500 hover:text-slate-900 transition-colors';
+        btnMode50.className = 'rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-accent bg-blue-50 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800 transition-colors';
+        btnMode25.className = 'rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400 transition-colors';
       }
     }
 
@@ -885,37 +903,30 @@
       renderTimer();
     });
 
-    document.getElementById('timer-reset').addEventListener('click', () => {
-      setTimerMode(timerModeMinutes);
-    });
+    document.getElementById('timer-reset').addEventListener('click', () => setTimerMode(timerModeMinutes));
 
-    // Badge Style Helpers
+    // Badge helpers
     function getPriorityBadge(priority) {
-      if (priority === 'High') return 'bg-rose-50 text-rose-700 border-rose-200';
-      if (priority === 'Med') return 'bg-amber-50 text-amber-700 border-amber-200';
-      return 'bg-slate-100 text-slate-700 border-slate-200';
+      if (priority === 'High') return 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800';
+      if (priority === 'Med') return 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800';
+      return 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
     }
 
     function getCategoryBadge(cat) {
-      if (cat === 'Study') return 'bg-sky-50 text-sky-700 border-sky-200';
-      if (cat === 'Code') return 'bg-blue-50 text-blue-700 border-blue-200';
-      if (cat === 'Fitness') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-      return 'bg-violet-50 text-violet-700 border-violet-200';
+      if (cat === 'Study') return 'bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800';
+      if (cat === 'Code') return 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800';
+      if (cat === 'Fitness') return 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
+      return 'bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-800';
     }
 
     function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      })[m]);
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
     }
 
-    // Render Task Card for Day View
     function createTaskCard(task, options = {}) {
       const div = document.createElement('div');
       div.className = `group flex items-start justify-between gap-2.5 rounded-xl border p-3 transition-all ${
-        task.completed
-          ? 'border-borderSubtle/70 bg-bg opacity-65'
-          : 'border-borderSubtle bg-surface hover:border-slate-300 shadow-2xs'
+        task.completed ? 'surface-sub opacity-65' : 'surface-card hover:border-blue-400/60'
       }`;
 
       const left = document.createElement('div');
@@ -934,11 +945,11 @@
       const info = document.createElement('div');
       info.className = 'min-w-0 flex-1';
       info.innerHTML = `
-        <p class="text-sm font-medium leading-snug break-words ${task.completed ? 'line-through text-slate-400' : 'text-slate-900'}">${escapeHtml(task.title)}</p>
+        <p class="text-sm font-medium leading-snug break-words ${task.completed ? 'line-through text-slate-400' : ''}">${escapeHtml(task.title)}</p>
         <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
           <span class="rounded border px-1.5 py-0.5 text-[10px] font-semibold ${getPriorityBadge(task.priority)}">${task.priority}</span>
           <span class="rounded border px-1.5 py-0.5 text-[10px] font-medium ${getCategoryBadge(task.category)}">${task.category}</span>
-          ${options.showBlockBadge ? `<span class="rounded border border-borderSubtle bg-bg px-1.5 py-0.5 text-[10px] text-slate-500">${task.block}</span>` : ''}
+          ${options.showBlockBadge ? `<span class="rounded border surface-sub px-1.5 py-0.5 text-[10px] text-slate-500">${task.block}</span>` : ''}
         </div>
       `;
 
@@ -949,8 +960,9 @@
       actions.className = 'flex items-center gap-1 shrink-0';
 
       const pinBtn = document.createElement('button');
+      pinBtn.type = 'button';
       pinBtn.title = task.pinned ? 'Unpin from Top 3' : 'Pin to Top 3';
-      pinBtn.className = `rounded-md p-1 transition-colors ${task.pinned ? 'text-accent bg-blue-50' : 'text-slate-400 hover:text-accent hover:bg-surfaceHover'}`;
+      pinBtn.className = `rounded-md p-1 transition-colors ${task.pinned ? 'text-accent bg-blue-50 dark:bg-blue-950/70' : 'text-slate-400 hover:text-accent'}`;
       pinBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="${task.pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>`;
       pinBtn.addEventListener('click', () => {
         if (!task.pinned) {
@@ -967,7 +979,7 @@
 
       const blockSelect = document.createElement('select');
       blockSelect.title = 'Move to time block';
-      blockSelect.className = 'rounded-md border border-borderSubtle bg-bg px-1 py-0.5 text-[10px] text-slate-600 hover:text-slate-900 focus:border-accent focus:outline-none cursor-pointer';
+      blockSelect.className = 'rounded-md border surface-sub px-1 py-0.5 text-[10px] focus:border-accent focus:outline-none cursor-pointer';
       ['Morning', 'Afternoon', 'Evening', 'Backlog'].forEach(b => {
         const opt = document.createElement('option');
         opt.value = b;
@@ -982,8 +994,9 @@
       });
 
       const pushBtn = document.createElement('button');
+      pushBtn.type = 'button';
       pushBtn.title = 'Move to next day';
-      pushBtn.className = 'rounded-md p-1 text-slate-400 hover:text-accentBlue hover:bg-surfaceHover transition-colors';
+      pushBtn.className = 'rounded-md p-1 text-slate-400 hover:text-accentBlue transition-colors';
       pushBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>`;
       pushBtn.addEventListener('click', () => {
         task.date = addDays(task.date, 1);
@@ -994,8 +1007,9 @@
       });
 
       const delBtn = document.createElement('button');
+      delBtn.type = 'button';
       delBtn.title = 'Delete task';
-      delBtn.className = 'rounded-md p-1 text-slate-400 hover:text-rose-600 hover:bg-surfaceHover transition-colors';
+      delBtn.className = 'rounded-md p-1 text-slate-400 hover:text-rose-600 transition-colors';
       delBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`;
       delBtn.addEventListener('click', () => {
         state.tasks = state.tasks.filter(t => t.id !== task.id);
@@ -1045,31 +1059,23 @@
       const top3 = dayTasks.filter(t => t.pinned).slice(0, 3);
       document.getElementById('top3-count').textContent = `${top3.length} / 3 pinned`;
       const top3List = document.getElementById('top3-list');
-      top3List.innerHTML = '';
-      if (top3.length === 0) {
-        top3List.innerHTML = `<div class="rounded-xl border border-dashed border-borderSubtle p-4 text-center text-xs text-slate-400">Star any task below to pin it into your Top 3 Focus.</div>`;
-      } else {
-        top3.forEach(t => top3List.appendChild(createTaskCard(t, { showBlockBadge: true })));
-      }
+      top3List.innerHTML = top3.length
+        ? ''
+        : `<div class="rounded-xl border border-dashed surface-sub p-4 text-center text-xs text-slate-400">Star any task below to pin it into your Top 3 Focus.</div>`;
+      top3.forEach(t => top3List.appendChild(createTaskCard(t, { showBlockBadge: true })));
 
       const backlog = dayTasks.filter(t => t.block === 'Backlog');
       const backlogList = document.getElementById('backlog-list');
-      backlogList.innerHTML = '';
-      if (backlog.length === 0) {
-        backlogList.innerHTML = `<div class="rounded-xl border border-dashed border-borderSubtle p-3 text-center text-xs text-slate-400">No unscheduled backlog tasks for this day.</div>`;
-      } else {
-        backlog.forEach(t => backlogList.appendChild(createTaskCard(t)));
-      }
+      backlogList.innerHTML = backlog.length
+        ? ''
+        : `<div class="rounded-xl border border-dashed surface-sub p-3 text-center text-xs text-slate-400">No unscheduled backlog tasks for this day.</div>`;
+      backlog.forEach(t => backlogList.appendChild(createTaskCard(t)));
 
       ['Morning', 'Afternoon', 'Evening'].forEach(block => {
         const el = document.getElementById(`block-${block.toLowerCase()}`);
         const tasks = dayTasks.filter(t => t.block === block);
-        el.innerHTML = '';
-        if (tasks.length === 0) {
-          el.innerHTML = `<p class="text-xs text-slate-400 italic py-1">No tasks scheduled.</p>`;
-        } else {
-          tasks.forEach(t => el.appendChild(createTaskCard(t)));
-        }
+        el.innerHTML = tasks.length ? '' : `<p class="text-xs text-slate-400 italic py-1">No tasks scheduled.</p>`;
+        tasks.forEach(t => el.appendChild(createTaskCard(t)));
       });
 
       const dayNote = state.notes[selectedDate] || { gratitude: '', tomorrow: '' };
@@ -1096,41 +1102,33 @@
 
         const col = document.createElement('div');
         col.className = `flex flex-col rounded-2xl border p-3 min-h-[260px] shadow-sm ${
-          isToday
-            ? 'border-accent bg-surface ring-1 ring-accent/20'
-            : 'border-borderSubtle bg-surface'
+          isToday ? 'border-accent surface-card ring-1 ring-accent/20' : 'surface-card'
         }`;
 
         const tasks = state.tasks.filter(t => t.date === dateStr);
 
         const header = document.createElement('div');
-        header.className = 'flex items-center justify-between pb-2.5 mb-2.5 border-b border-borderSubtle';
+        header.className = 'flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-200/80 dark:border-slate-800';
         header.innerHTML = `
           <div class="flex items-center gap-1.5">
-            <span class="text-xs font-bold uppercase tracking-wider ${isToday ? 'text-accent' : 'text-slate-700'}">${dayName}</span>
-            <span class="inline-flex h-5 w-5 items-center justify-center rounded-md text-[11px] font-mono ${isToday ? 'bg-accent text-white font-bold' : 'bg-bg text-slate-600 border border-borderSubtle'}">${dayNum}</span>
+            <span class="text-xs font-bold uppercase tracking-wider ${isToday ? 'text-accent' : ''}">${dayName}</span>
+            <span class="inline-flex h-5 w-5 items-center justify-center rounded-md text-[11px] font-mono ${isToday ? 'bg-accent text-white font-bold' : 'surface-sub border'}">${dayNum}</span>
           </div>
-          <button class="week-add-btn rounded-md p-1 text-slate-400 hover:bg-surfaceHover hover:text-accent transition-colors" title="Add task to ${dayName}">
+          <button type="button" class="week-add-btn rounded-md p-1 text-slate-400 hover:text-accent transition-colors" title="Add task to ${dayName}">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
           </button>
         `;
-        header.querySelector('.week-add-btn').addEventListener('click', () => {
-          openModalWithDefaults({ date: dateStr, block: 'Morning' });
-        });
+        header.querySelector('.week-add-btn').addEventListener('click', () => openModalWithDefaults({ date: dateStr, block: 'Morning' }));
 
         const list = document.createElement('div');
         list.className = 'flex flex-col gap-2 flex-1';
 
-        if (tasks.length === 0) {
+        if (!tasks.length) {
           list.innerHTML = `<div class="text-[11px] text-slate-400 italic text-center py-6">No tasks</div>`;
         } else {
           tasks.forEach(task => {
             const card = document.createElement('div');
-            card.className = `rounded-xl border p-2.5 text-xs transition-all ${
-              task.completed
-                ? 'border-borderSubtle/70 bg-bg opacity-60'
-                : 'border-borderSubtle bg-bg hover:border-slate-300'
-            }`;
+            card.className = `rounded-xl border surface-sub p-2.5 text-xs ${task.completed ? 'opacity-60' : ''}`;
 
             const top = document.createElement('div');
             top.className = 'flex items-start gap-2';
@@ -1146,7 +1144,7 @@
             });
 
             const title = document.createElement('span');
-            title.className = `flex-1 leading-snug break-words ${task.completed ? 'line-through text-slate-400' : 'text-slate-800'}`;
+            title.className = `flex-1 leading-snug break-words ${task.completed ? 'line-through text-slate-400' : ''}`;
             title.textContent = task.title;
 
             top.appendChild(cb);
@@ -1160,8 +1158,9 @@
             btns.className = 'flex items-center gap-0.5';
 
             const pushBtn = document.createElement('button');
+            pushBtn.type = 'button';
             pushBtn.title = 'Push to next day';
-            pushBtn.className = 'rounded p-0.5 text-slate-400 hover:text-accentBlue hover:bg-surfaceHover transition-colors';
+            pushBtn.className = 'rounded p-0.5 text-slate-400 hover:text-accentBlue';
             pushBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>`;
             pushBtn.addEventListener('click', () => {
               task.date = addDays(task.date, 1);
@@ -1172,8 +1171,9 @@
             });
 
             const delBtn = document.createElement('button');
+            delBtn.type = 'button';
             delBtn.title = 'Delete';
-            delBtn.className = 'rounded p-0.5 text-slate-400 hover:text-rose-600 hover:bg-surfaceHover transition-colors';
+            delBtn.className = 'rounded p-0.5 text-slate-400 hover:text-rose-600';
             delBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`;
             delBtn.addEventListener('click', () => {
               state.tasks = state.tasks.filter(t => t.id !== task.id);
@@ -1208,59 +1208,30 @@
         dayContainer.classList.add('flex');
         weekContainer.classList.add('hidden');
         weekContainer.classList.remove('flex');
-        btnDay.className = 'rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-all bg-surface text-slate-900 shadow-sm border border-borderSubtle/70';
-        btnWeek.className = 'rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-all text-slate-500 hover:text-slate-900';
+        btnDay.className = 'rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-all surface-card shadow-sm border';
+        btnWeek.className = 'rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-all text-slate-500 dark:text-slate-400';
         renderDayView();
       } else {
         weekContainer.classList.remove('hidden');
         weekContainer.classList.add('flex');
         dayContainer.classList.add('hidden');
         dayContainer.classList.remove('flex');
-        btnWeek.className = 'rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-all bg-surface text-slate-900 shadow-sm border border-borderSubtle/70';
-        btnDay.className = 'rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-all text-slate-500 hover:text-slate-900';
+        btnWeek.className = 'rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-all surface-card shadow-sm border';
+        btnDay.className = 'rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-all text-slate-500 dark:text-slate-400';
         renderWeekView();
       }
       updateProgressBar();
     }
 
-    // View toggle listeners
-    document.getElementById('btn-day-view').addEventListener('click', () => {
-      currentView = 'day';
-      render();
-    });
-    document.getElementById('btn-week-view').addEventListener('click', () => {
-      currentView = 'week';
-      weekStartDate = getMonday(selectedDate);
-      render();
-    });
-
-    // Day navigation
-    document.getElementById('day-prev').addEventListener('click', () => {
-      selectedDate = addDays(selectedDate, -1);
-      render();
-    });
-    document.getElementById('day-next').addEventListener('click', () => {
-      selectedDate = addDays(selectedDate, 1);
-      render();
-    });
-    document.getElementById('day-today').addEventListener('click', () => {
-      selectedDate = toDateStr(new Date());
-      render();
-    });
-
-    // Week navigation
-    document.getElementById('week-prev').addEventListener('click', () => {
-      weekStartDate = addDays(weekStartDate, -7);
-      render();
-    });
-    document.getElementById('week-next').addEventListener('click', () => {
-      weekStartDate = addDays(weekStartDate, 7);
-      render();
-    });
-    document.getElementById('week-current').addEventListener('click', () => {
-      weekStartDate = getMonday(toDateStr(new Date()));
-      render();
-    });
+    // View & navigation listeners
+    document.getElementById('btn-day-view').addEventListener('click', () => { currentView = 'day'; render(); });
+    document.getElementById('btn-week-view').addEventListener('click', () => { currentView = 'week'; weekStartDate = getMonday(selectedDate); render(); });
+    document.getElementById('day-prev').addEventListener('click', () => { selectedDate = addDays(selectedDate, -1); render(); });
+    document.getElementById('day-next').addEventListener('click', () => { selectedDate = addDays(selectedDate, 1); render(); });
+    document.getElementById('day-today').addEventListener('click', () => { selectedDate = toDateStr(new Date()); render(); });
+    document.getElementById('week-prev').addEventListener('click', () => { weekStartDate = addDays(weekStartDate, -7); render(); });
+    document.getElementById('week-next').addEventListener('click', () => { weekStartDate = addDays(weekStartDate, 7); render(); });
+    document.getElementById('week-current').addEventListener('click', () => { weekStartDate = getMonday(toDateStr(new Date())); render(); });
 
     // Wind-down notes auto-save
     let noteTimer = null;
@@ -1280,7 +1251,7 @@
     document.getElementById('note-gratitude').addEventListener('input', handleNoteInput);
     document.getElementById('note-tomorrow').addEventListener('input', handleNoteInput);
 
-    // Quick-Add Modal Logic
+    // Quick-Add Modal
     const modal = document.getElementById('task-modal');
     const titleInput = document.getElementById('task-title-input');
     const dateInput = document.getElementById('task-date-input');
@@ -1309,11 +1280,9 @@
     document.getElementById('btn-open-modal').addEventListener('click', () => openModalWithDefaults());
     document.getElementById('btn-close-modal').addEventListener('click', closeModal);
     document.getElementById('btn-cancel-modal').addEventListener('click', closeModal);
-    modal.addEventListener('click', e => {
-      if (e.target === modal) closeModal();
-    });
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 
-    // Auth Modal Logic
+    // Auth Modal & Firebase Auth
     const authModal = document.getElementById('auth-modal');
     const authForm = document.getElementById('auth-form');
     const authEmailInput = document.getElementById('auth-email');
@@ -1325,30 +1294,24 @@
     const authUserEmailEl = document.getElementById('auth-user-email');
     const btnOpenAuth = document.getElementById('btn-open-auth');
     const btnLogout = document.getElementById('btn-logout');
-    let authMode = 'login'; // 'login' | 'signup'
+    let authMode = 'login';
 
     function setAuthMode(mode) {
       authMode = mode;
       authErrorEl.classList.add('hidden');
       if (mode === 'login') {
-        authTabLogin.className = 'rounded-lg py-1.5 text-xs font-semibold bg-surface text-slate-900 shadow-sm border border-borderSubtle/70';
-        authTabSignup.className = 'rounded-lg py-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900';
+        authTabLogin.className = 'rounded-lg py-1.5 text-xs font-semibold surface-card shadow-sm border';
+        authTabSignup.className = 'rounded-lg py-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400';
         authSubmitBtn.textContent = 'Log In & Sync';
       } else {
-        authTabSignup.className = 'rounded-lg py-1.5 text-xs font-semibold bg-surface text-slate-900 shadow-sm border border-borderSubtle/70';
-        authTabLogin.className = 'rounded-lg py-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900';
+        authTabSignup.className = 'rounded-lg py-1.5 text-xs font-semibold surface-card shadow-sm border';
+        authTabLogin.className = 'rounded-lg py-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400';
         authSubmitBtn.textContent = 'Create Account & Sync';
       }
     }
 
     function openAuthModal() {
       authErrorEl.classList.add('hidden');
-      const banner = document.getElementById('auth-config-banner');
-      if (!isFirebaseConfigured || !auth) {
-        banner.classList.remove('hidden');
-      } else {
-        banner.classList.add('hidden');
-      }
       authModal.classList.remove('hidden');
       authModal.classList.add('flex');
       setTimeout(() => authEmailInput.focus(), 50);
@@ -1365,26 +1328,17 @@
     document.getElementById('btn-close-auth').addEventListener('click', closeAuthModal);
     document.getElementById('btn-continue-guest').addEventListener('click', () => {
       closeAuthModal();
-      showToast('Using Guest / Local Storage');
+      showToast('Continuing in Guest / Local mode');
     });
-    authModal.addEventListener('click', (e) => {
-      if (e.target === authModal) closeAuthModal();
-    });
+    authModal.addEventListener('click', e => { if (e.target === authModal) closeAuthModal(); });
 
-    authForm.addEventListener('submit', async (e) => {
+    authForm.addEventListener('submit', async e => {
       e.preventDefault();
       authErrorEl.classList.add('hidden');
-      if (!isFirebaseConfigured || !auth) {
-        authErrorEl.textContent = 'Firebase is not configured yet. Add your FIREBASE_CONFIG keys in index.html or continue as Guest.';
-        authErrorEl.classList.remove('hidden');
-        return;
-      }
-
       const email = authEmailInput.value.trim();
       const password = authPasswordInput.value;
       authSubmitBtn.disabled = true;
       authSubmitBtn.textContent = authMode === 'login' ? 'Logging in...' : 'Creating account...';
-
       try {
         if (authMode === 'login') {
           await signInWithEmailAndPassword(auth, email, password);
@@ -1405,45 +1359,40 @@
     });
 
     btnLogout.addEventListener('click', async () => {
-      if (!auth) return;
       try {
-        if (firestoreUnsub) {
-          firestoreUnsub();
-          firestoreUnsub = null;
-        }
+        if (firestoreUnsub) { firestoreUnsub(); firestoreUnsub = null; }
         await signOut(auth);
         currentUser = null;
+        hasPendingLocalMigration = false;
+        btnMigrateLocal.classList.add('hidden');
         authUserEmailEl.classList.add('hidden');
         btnLogout.classList.add('hidden');
         btnOpenAuth.classList.remove('hidden');
-        setSyncIndicator('Local Workspace', 'local');
+        setSyncIndicator('Guest / Local', 'local');
         showToast('Logged out');
       } catch (err) {
         showToast('Logout failed', true);
       }
     });
 
-    if (auth) {
-      onAuthStateChanged(auth, (user) => {
-        currentUser = user;
-        if (user) {
-          authUserEmailEl.textContent = user.email || user.uid;
-          authUserEmailEl.classList.remove('hidden');
-          btnLogout.classList.remove('hidden');
-          btnOpenAuth.classList.add('hidden');
-          attachUserCloudListener(user);
-        } else {
-          if (firestoreUnsub) {
-            firestoreUnsub();
-            firestoreUnsub = null;
-          }
-          authUserEmailEl.classList.add('hidden');
-          btnLogout.classList.add('hidden');
-          btnOpenAuth.classList.remove('hidden');
-          setSyncIndicator('Local Workspace', 'local');
-        }
-      });
-    }
+    onAuthStateChanged(auth, user => {
+      currentUser = user;
+      if (user) {
+        authUserEmailEl.textContent = user.email || user.uid;
+        authUserEmailEl.classList.remove('hidden');
+        btnLogout.classList.remove('hidden');
+        btnOpenAuth.classList.add('hidden');
+        attachUserCloudListener(user);
+      } else {
+        if (firestoreUnsub) { firestoreUnsub(); firestoreUnsub = null; }
+        hasPendingLocalMigration = false;
+        btnMigrateLocal.classList.add('hidden');
+        authUserEmailEl.classList.add('hidden');
+        btnLogout.classList.add('hidden');
+        btnOpenAuth.classList.remove('hidden');
+        setSyncIndicator('Guest / Local', 'local');
+      }
+    });
 
     // Keyboard shortcuts
     document.addEventListener('keydown', e => {
@@ -1460,12 +1409,11 @@
       }
     });
 
-    // Handle Task Submit
+    // Task submit
     document.getElementById('task-form').addEventListener('submit', e => {
       e.preventDefault();
       const title = titleInput.value.trim();
       if (!title) return;
-
       let pinned = pinInput.checked;
       if (pinned) {
         const pinnedCount = state.tasks.filter(t => t.date === dateInput.value && t.pinned).length;
@@ -1474,7 +1422,6 @@
           showToast('Added (Top 3 was already full)');
         }
       }
-
       state.tasks.push({
         id: genId(),
         title,
@@ -1491,7 +1438,7 @@
       render();
     });
 
-    // Data Export JSON
+    // Export / Import JSON
     document.getElementById('btn-export-json').addEventListener('click', () => {
       try {
         syncTimerIntoState();
@@ -1499,7 +1446,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `pro-planner-backup-${toDateStr(new Date())}.json`;
+        a.download = `dayplanner-backup-${toDateStr(new Date())}.json`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -1510,7 +1457,6 @@
       }
     });
 
-    // Data Import JSON
     document.getElementById('input-import-json').addEventListener('change', e => {
       const file = e.target.files[0];
       if (!file) return;
@@ -1518,9 +1464,7 @@
       reader.onload = ev => {
         try {
           const imported = JSON.parse(ev.target.result);
-          if (!imported || !Array.isArray(imported.tasks)) {
-            throw new Error('Invalid format');
-          }
+          if (!imported || !Array.isArray(imported.tasks)) throw new Error('Invalid format');
           state = normalizeState(imported);
           timerModeMinutes = state.timer.modeMinutes;
           timerSecondsLeft = state.timer.secondsLeft;
